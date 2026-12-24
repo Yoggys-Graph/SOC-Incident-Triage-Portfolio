@@ -21,9 +21,13 @@ Customers could not load /sales.html. Wireshark capture shows normal traffic at 
 | Impact | 73, 80, 85 | Legitimate clients receive RST, ACK | Connections reset |
 | Impact | 77 | 198.51.100.5 receives 504 Gateway Time-out | Server overloaded |
 
-![Wireshark log showing normal HTTP 200 traffic, then SYN flood from 203.0.113.0, then legitimate clients receiving RST and 504](screenshots/01-syn-flood-packets.png)
+![Wireshark packets 47 to 64, normal HTTP 200 traffic then SYN flood starts](screenshots/01a-syn-flood-start.jpg)
 
-*Packets 47 to 85: normal traffic first, SYN flood starts at packet 52, legitimate users then fail.*
+*Packets 47 to 64: normal customers get 200 OK, SYN flood from 203.0.113.0 starts at packet 52.*
+
+![Wireshark packets 63 to 81, legitimate clients receiving RST and 504 during SYN flood](screenshots/01b-syn-flood-impact.jpg)
+
+*Packets 63 to 81: legitimate clients now receive RST resets and a 504 Gateway Time-out while the flood continues.*
 
 ### Analysis
 
