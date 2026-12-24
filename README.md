@@ -1,44 +1,23 @@
-# Portfolio-Incident-Repo
+# Cybersecurity Portfolio: SOC Incident Triage
+
+Four incident investigations demonstrating different triage skills, each with evidence, proven vs suspected analysis, MITRE ATT&CK mapping, and a documented verdict.
+
+| Report | Skill Demonstrated | Verdict |
+| --- | --- | --- |
+| [01 SYN Flood DoS](01-syn-flood-dos-wireshark.md) | Wireshark, TCP handshake analysis | True positive, escalate |
+| [02 HTTP Malware Compromise](02-http-malware-compromise.md) | tcpdump, root cause analysis | True positive, contain |
+| [03 DNS / ICMP Failure](03-dns-icmp-failure.md) | tcpdump, protocol analysis | Availability incident, escalate |
+| [04 Port Scan SIEM Triage](04-port-scan-siem-triage.md) | SIEM alert handling, disposition | Benign, close |
+
+**Tools:** Wireshark, tcpdump, simulated SIEM, sandbox analysis
 
 
-File 1: `01-syn-flood-dos-wireshark.md`
 
-SOC Triage: TCP SYN Flood DoS Attack
 
-**Source:** Google Cybersecurity Professional Certificate lab, Wireshark log analysis, rewritten in my own words
-**Tool:** Wireshark
-*Severity:* High, legitimate customers unable to reach the sales page
-**MITRE ATT&CK:** T1498.001 Direct Network Flood
 
-## Summary
 
-Customers could not load /sales.html. Wireshark capture shows normal traffic at first, then a flood of TCP SYN packets from a single source, after which legitimate connections begin failing with resets and timeouts.
 
-## Evidence
 
-Phase	Packets	Evidence	Meaning
-Normal	47 to 51	198.51.100.23 handshake to 192.0.2.1:443, GET /sales.html, 200 OK	Baseline, service healthy
-Normal	55 to 62	198.51.100.14 same pattern, 200 OK	Second healthy customer
-Attack	52 onwards, 3.39s	203.0.113.0:54770 repeated [SYN] Seq=0 to 192.0.2.1:443, 150+ packets to 51.82s	SYN flood, handshakes not completed
-Impact	73, 80, 85, 121	Legitimate clients 198.51.100.16, .7, .22, .9 receive [RST, ACK]	Connections reset under load
-Impact	77	198.51.100.5 receives HTTP 504 Gateway Time-out	Server unable to respond in time
-
-## Analysis
-
-**Proven:** One source flooded the server with SYN packets from 3.39 seconds onwards, and legitimate failures started only after the flood began.
-**Suspected:** Spoofed source traffic. Every SYN uses the same source port 54770, Seq=0, and a .0 address, which is not normal client behaviour.
-**Lab note:** IPs are documentation ranges. HTTP over port 443 in the log is a simulation artefact, real traffic on 443 would be TLS.
-
-## Remediation
-
-- Rate-limit SYN packets per source at firewall / load balancer
-- Enable SYN cookies so half-open connections do not exhaust server memory
-- Alert in SIEM on SYN rate spike and RST / 504 increase together
-- Engage upstream provider / DDoS mitigation if volume grows beyond one source
-
-## Verdict
-
-True positive DoS. Escalate to network engineering with packets 47 to 85 as evidence. Block / rate-limit the flooding source, do not close as a server fault.
 
 ---
 
@@ -139,18 +118,3 @@ Benign, authorised activity. Detection is not the same as malice, context determ
 
 
 
-
-
-
-
-http://README.md for the repo
-
-Cybersecurity Portfolio: SOC Incident Triage
-
-Four incident investigations demonstrating different triage skills, each with evidence, proven vs suspected analysis, MITRE ATT&CK mapping, and a documented verdict.
-Report	Skill demonstrated	Verdict
-01 SYN Flood DoS	Wireshark, TCP handshake analysis	True positive, escalate
-02 HTTP Malware Compromise	tcpdump, root cause analysis	True positive, contain
-03 DNS / ICMP Failure	tcpdump, protocol analysis	Availability incident, escalate
-04 Port Scan SIEM Triage	SIEM alert handling, disposition	Benign, close
-Tools: Wireshark, tcpdump, simulated SIEM, sandbox analysis.
