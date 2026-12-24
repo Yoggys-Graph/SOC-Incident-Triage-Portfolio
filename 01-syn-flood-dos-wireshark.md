@@ -1,1 +1,41 @@
+SOC Triage: TCP SYN Flood DoS Attack
 
+**Source:** Google Cybersecurity Professional Certificate lab, Wireshark log analysis, rewritten in my own words
+
+**Tool:** Wireshark
+
+**Severity:** High, legitimate customers unable to reach the sales page
+
+**MITRE ATT&CK:** T1498.001 Direct Network Flood
+
+## Summary
+
+Customers could not load /sales.html. Wireshark capture shows normal traffic at first, then a flood of TCP SYN packets from a single source, after which legitimate connections begin failing with resets and timeouts.
+
+## Evidence
+
+Phase	Packets	Evidence	Meaning
+Normal	47 to 51	198.51.100.23 handshake to 192.0.2.1:443, GET /sales.html, 200 OK	Baseline, service healthy
+Normal	55 to 62	198.51.100.14 same pattern, 200 OK	Second healthy customer
+Attack	52 onwards, 3.39s	203.0.113.0:54770 repeated [SYN] Seq=0 to 192.0.2.1:443, 150+ packets to 51.82s	SYN flood, handshakes not completed
+Impact	73, 80, 85, 121	Legitimate clients 198.51.100.16, .7, .22, .9 receive [RST, ACK]	Connections reset under load
+Impact	77	198.51.100.5 receives HTTP 504 Gateway Time-out	Server unable to respond in time
+
+## Analysis
+
+**Proven:** One source flooded the server with SYN packets from 3.39 seconds onwards, and legitimate failures started only after the flood began.
+
+**Suspected:** Spoofed source traffic. Every SYN uses the same source port 54770, Seq=0, and a .0 address, which is not normal client behaviour.
+
+**Lab note:** IPs are documentation ranges. HTTP over port 443 in the log is a simulation artefact, real traffic on 443 would be TLS.
+
+## Remediation
+
+- Rate-limit SYN packets per source at firewall / load balancer
+- Enable SYN cookies so half-open connections do not exhaust server memory
+- Alert in SIEM on SYN rate spike and RST / 504 increase together
+- Engage upstream provider / DDoS mitigation if volume grows beyond one source.
+
+## Verdict
+
+True positive DoS. Escalate to network engineering with packets 47 to 85 as evidence. Block / rate-limit the flooding source, do not close as a server fault.
