@@ -14,12 +14,16 @@ Customers could not load /sales.html. Wireshark capture shows normal traffic at 
 
 ### Evidence
 
-Phase	Packets	Evidence	Meaning
-Normal	47 to 51	198.51.100.23 handshake to 192.0.2.1:443, GET /sales.html, 200 OK	Baseline, service healthy
-Normal	55 to 62	198.51.100.14 same pattern, 200 OK	Second healthy customer
-Attack	52 onwards, 3.39s	203.0.113.0:54770 repeated [SYN] Seq=0 to 192.0.2.1:443, 150+ packets to 51.82s	SYN flood, handshakes not completed
-Impact	73, 80, 85, 121	Legitimate clients 198.51.100.16, .7, .22, .9 receive [RST, ACK]	Connections reset under load
-Impact	77	198.51.100.5 receives HTTP 504 Gateway Time-out	Server unable to respond in time
+| Phase | Packets | Evidence | Meaning |
+| --- | --- | --- | --- |
+| Normal | 47 to 51 | 198.51.100.23 handshake, GET /sales.html, 200 OK | Baseline, service healthy |
+| Attack | 52 onwards | 203.0.113.0 repeated SYN Seq=0 | SYN flood |
+| Impact | 73, 80, 85 | Legitimate clients receive RST, ACK | Connections reset |
+| Impact | 77 | 198.51.100.5 receives 504 Gateway Time-out | Server overloaded |
+
+![Wireshark log showing normal HTTP 200 traffic, then SYN flood from 203.0.113.0, then legitimate clients receiving RST and 504](screenshots/01-syn-flood-packets.png)
+
+*Packets 47 to 85: normal traffic first, SYN flood starts at packet 52, legitimate users then fail.*
 
 ### Analysis
 
