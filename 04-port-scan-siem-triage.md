@@ -8,7 +8,18 @@
 
 ### Summary
 
-SIEM alerted on port scanning from 10.0.0.8 to 10.0.0.3 on 12 June 2024, 17:24. Investigation identified the source host as Nessus, the authorised vulnerability scanner.
+Customers reported destination port unreachable for `yummyrecipesforme[.]com`. Capture shows DNS queries receiving ICMP port unreachable, so browsers never obtained the site IP.
+
+### Evidence
+
+| Item | Log | Meaning |
+| --- | --- | --- |
+| Time | 13:24:32.192571, first event | Start of failure in capture |
+| Query | UDP port 53, ID 35084+, A? | Browser requesting IPv4 record |
+| Reply | ICMP udp port 53 unreachable | No DNS service answering |
+| Pattern | Repeated query, same error | Consistent failure, not a one-off drop |
+
+No A record was ever returned, so no TCP connection to the website was even attempted. This rules out the web server itself as the first fault.
 
 ### Analysis
 
