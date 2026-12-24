@@ -10,7 +10,7 @@
 
 ### Summary
 
-Customers reported destination port unreachable for `yummyrecipesforme[.]com`. Capture shows DNS queries receiving ICMP port unreachable, so browsers never obtained the site IP.
+SIEM alerted on port scanning from 10.0.0.8 to 10.0.0.3 on 12 June 2024 at 17:24. Source identified as the authorised Nessus vulnerability scanner, with no compromise indicators observed.
 
 ### Evidence
 
